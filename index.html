@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión Profesional Dollo JKA</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <style>
+        /* Anti-flash: evita fondo blanco y overflow horizontal antes de que cargue el CSS */
+        html, body {
+            background: #121212 !important;
+            overflow-x: hidden !important;
+            max-width: 100vw !important;
+        }
+        /* Prevenir que imágenes rotas expandan el layout */
+        img { max-width: 100%; height: auto; }
+    </style>
+</head>
+<body>
+    <!-- TOPBAR MÓVIL (solo visible en mobile) -->
+    <div class="mobile-topbar" id="mobile-topbar">
+        <div class="mobile-topbar-left">
+            <img id="mobile-logo" src="DOJO SAMURAI OLMUE.png" alt="Logo" class="mobile-logo-img">
+            <span class="mobile-dojo-nombre" id="mobile-dojo-titulo">DOJO SAMURAI OLMUÉ JKA</span>
+        </div>
+        <button class="hamburger-btn" id="hamburger-btn" onclick="toggleMobileMenu()" aria-label="Menú">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+    <!-- OVERLAY para cerrar menú al hacer tap fuera -->
+    <div class="mobile-overlay" id="mobile-overlay" onclick="cerrarMobileMenu()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div id="sidebar-dojo-contenedor" ondblclick="activarEdicionDojo()" title="Doble clic para editar nombre e insignia">
+            <h2 id="sidebar-dojo-nombre" style="color:#ffffff;">DOJO SAMURAI OLMUÉ JKA</h2>
+            <img id="sidebar-dojo-logo" src="DOJO SAMURAI OLMUE.png" alt="Escudo Dollo" class="logo-sidebar">
+        </div>
+        <button onclick="mostrar('dashboard')">🏠 Dashboard</button>
+        <button onclick="mostrar('instructores')">🥋 Instructores</button>
+        <button onclick="mostrar('alumnos')">👥 Lista de Alumnos</button>
+        <button onclick="mostrar('historicos')">📁 Alumnos Históricos</button>
+        <button onclick="mostrar('pagos')">💰 Caja y Pagos</button>
+        <button onclick="mostrar('examenes')">🥋 Exámenes</button>
+        <button onclick="mostrar('asistencia')">📅 Control de Asistencia</button>
+        <button onclick="abrirModal()" class="btn-nuevo">+ Registrar Alumno</button>
+        <button onclick="abrirModalInstructor()" class="btn-nuevo" style="margin-top:4px; background:#7a0000 !important;">+ Registrar Instructor</button>
+    </div>
+
+    <div class="main">
+        <div id="sec-dashboard" class="seccion" style="display:none;">
+        </div>
+
+        <!-- SECCIÓN: INSTRUCTORES CERTIFICADOS -->
+        <div id="sec-instructores" class="seccion" style="display:none;">
+            <h1>🥋 Instructores Certificados</h1>
+            <div style="display:flex; gap:12px; margin-bottom:20px; align-items:center; flex-wrap:wrap;">
+                <button onclick="abrirModalInstructor()" class="btn-nuevo" style="padding:10px 18px; font-size:13px;">+ Registrar Instructor</button>
+                <span style="font-size:12px; color:#666;">Los instructores registrados aquí estarán disponibles al crear fichas de nuevos alumnos.</span>
+            </div>
+            <table id="tabla-instructores">
+                <thead>
+                    <tr>
+                        <th>Foto</th>
+                        <th>Cinturón</th>
+                        <th>Nombre</th>
+                        <th>Título</th>
+                        <th>Grado</th>
+                        <th>Especialidad</th>
+                        <th style="text-align:center;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-instructores"></tbody>
+            </table>
+        </div>
+
+        <div id="sec-alumnos" class="seccion">
+            <h1>Panel General de Alumnos</h1>
+            <div class="filtros-categoria">
+                <span class="filtro-label">Filtrar por Categoría:</span>
+                <button onclick="filtrarAlumnos('Todos')" class="btn-filtro active" id="btn-f-todos">Todos</button>
+                <button onclick="filtrarAlumnos('Adulto')" class="btn-filtro" id="btn-f-adulto">Adultos</button>
+                <button onclick="filtrarAlumnos('Juvenil')" class="btn-filtro" id="btn-f-juvenil">Juveniles</button>
+                <button onclick="filtrarAlumnos('Niño')" class="btn-filtro" id="btn-f-nino">Infantil</button>
+                <div style="margin-left:auto; display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:15px; color:#666;">🔍</span>
+                    <input type="text" id="buscador-alumnos" placeholder="Buscar alumno..." oninput="busquedaAlumnos=this.value; pintarAlumnos();" style="background:#222; border:1px solid #444; color:#eee; padding:6px 12px; border-radius:5px; font-size:13px; width:180px;">
+                </div>
+            </div>
+            <table id="tabla-alumnos">
+                <thead>
+                    <tr>
+                        <th>Foto</th>
+                        <th>Cinturón</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Grado</th>
+                        <th>Asistencia</th>
+                        <th>Último Examen</th> 
+                        <th>Estado Pago</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-alumnos"></tbody>
+            </table>
+        </div>
+
+        <div id="sec-examenes" class="seccion" style="display:none;">
+            <h1>Gestión de Exámenes y Grados</h1>
+            <div class="filtros-categoria">
+                <span class="filtro-label">Buscar:</span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:15px; color:#666;">🔍</span>
+                    <input type="text" id="buscador-examenes" placeholder="Buscar alumno..." oninput="busquedaExamenes=this.value; pintarListaExamenes();" style="background:#222; border:1px solid #444; color:#eee; padding:6px 12px; border-radius:5px; font-size:13px; width:200px;">
+                </div>
+                <div style="margin-left:auto; display:flex; align-items:center; gap:8px; font-size:12px; color:#666;">
+                    <span>Orden: 🔵 Notificados · ✅ Confirmados · 💛 Pagados · sin notif.</span>
+                </div>
+            </div>
+            <table id="tabla-examenes">
+                <thead>
+                    <tr>
+                        <th>Foto</th>
+                        <th>Cinturón</th>
+                        <th>Nombre</th>
+                        <th>Grado Actual</th>
+                        <th>Último Examen</th>
+                        <th>Notificación</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-examenes-independiente"></tbody>
+            </table>
+        </div>
+
+        <div id="sec-historial-examenes" class="seccion" style="display:none;">
+            <button onclick="mostrar('examenes')" class="btn-volver">← Volver a Exámenes</button>
+            <div id="detalle-historial"></div>
+        </div>
+
+        <div id="sec-ficha" class="seccion" style="display:none;">
+            <button onclick="mostrar('alumnos')" class="btn-volver">← Volver al Listado</button>
+            <div id="detalle-ficha"></div>
+        </div>
+
+        <div id="sec-pagos" class="seccion" style="display:none;">
+            <h1>Caja de Pagos y Recaudación</h1>
+            <div id="lista-pagos"></div>
+        </div>
+
+        <div id="sec-historial-pagos-detalle" class="seccion" style="display:none;">
+            <button onclick="mostrar('pagos')" class="btn-volver">← Volver a Caja</button>
+            <div id="detalle-historial-pagos-v2"></div>
+        </div>
+
+        <div id="sec-historicos" class="seccion" style="display:none;">
+            <h1>Alumnos Históricos (Archivados)</h1>
+            <table id="tabla-historicos">
+                <thead>
+                    <tr><th>Foto</th><th>Cinturón</th><th>Nombre</th><th>Última Clase</th><th style="text-align: center;">Acciones</th></tr>
+                </thead>
+                <tbody id="lista-historicos"></tbody>
+            </table>
+        </div>
+
+        <!-- NUEVA SECCIÓN: CONTROL DE ASISTENCIA -->
+        <div id="sec-asistencia" class="seccion" style="display:none;">
+    
+    <h1>📅 Control de Asistencia</h1>
+
+    <!-- BANNER DE RANKING -->
+    <div class="ranking-banner">
+        <div class="ranking-banner-icono">🏆</div>
+        <div class="ranking-banner-texto">
+            <span class="ranking-banner-titulo">Clasificación Trimestral por Asistencia</span>
+            <span class="ranking-banner-desc">Los alumnos están ordenados de mayor a menor asistencia en los últimos 90 días · El alumno con más clases registradas en el trimestre ocupa el 1° lugar</span>
+        </div>
+        <div class="ranking-banner-medallas">
+            <span title="1° lugar">🥇</span>
+            <span title="2° lugar">🥈</span>
+            <span title="3° lugar">🥉</span>
+        </div>
+    </div>
+
+    <p style="color:#888; margin-bottom:20px; font-size:13px;">
+        Ranking basado en los últimos 90 días · El historial anual completo está disponible en la ficha de cada alumno.
+    </p>
+
+    <!-- FILTROS NUEVOS -->
+    <div class="filtros-categoria">
+
+        <span class="filtro-label">Filtrar por Categoría:</span>
+
+        <button onclick="filtrarAsistencia('Todos')"
+                class="btn-filtro btn-filtro-asistencia active"
+                id="btn-fa-todos">
+            Todos
+        </button>
+
+        <button onclick="filtrarAsistencia('Adulto')"
+                class="btn-filtro btn-filtro-asistencia"
+                id="btn-fa-adulto">
+            Adultos
+        </button>
+
+        <button onclick="filtrarAsistencia('Juvenil')"
+                class="btn-filtro btn-filtro-asistencia"
+                id="btn-fa-juvenil">
+            Juveniles
+        </button>
+
+        <button onclick="filtrarAsistencia('Niño')"
+                class="btn-filtro btn-filtro-asistencia"
+                id="btn-fa-nino">
+            Infantil
+        </button>
+
+        <div style="margin-left:auto; display:flex; align-items:center; gap:8px;">
+            <span style="font-size:15px; color:#666;">🔍</span>
+            <input type="text" id="buscador-asistencia" placeholder="Buscar alumno..." oninput="busquedaAsistencia=this.value; pintarControlAsistencia();" style="background:#222; border:1px solid #444; color:#eee; padding:6px 12px; border-radius:5px; font-size:13px; width:180px;">
+        </div>
+
+    </div>
+    <!-- FIN FILTROS -->
+
+    <table id="tabla-asistencia-general">
+        <thead>
+            <tr>
+                <th>Foto</th>
+                <th>Cinturón</th>
+                <th style="text-align:center;">Puesto</th>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Grado</th>
+                <th style="text-align:center;">Clases<br><span style="font-weight:normal; text-transform:none; font-size:10px; color:#888;">Mes / Año</span></th>
+                <th>Clases<br><span style="font-weight:normal; text-transform:none; font-size:10px; color:#888;">Sugeridas</span></th>
+                <th>Progreso Integral para Examen<br><span style="font-size:9px; color:#666; font-weight:normal; text-transform:none;">(clases realizadas + tiempo de permanencia)</span></th>
+            </tr>
+        </thead>
+
+        <tbody id="lista-asistencia-general"></tbody>
+
+    </table>
+
+</div>
+
+        <!-- DETALLE DE ASISTENCIA POR ALUMNO -->
+        <div id="sec-detalle-asistencia" class="seccion" style="display:none;">
+            <button onclick="mostrar('asistencia')" class="btn-volver">← Volver a Control de Asistencia</button>
+            <div id="contenido-detalle-asistencia"></div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content" style="width:680px; max-width:95vw;">
+            <h3 style="margin-bottom:4px;">Nueva Ficha de Ingreso</h3>
+            <p style="color:#777; font-size:12px; margin-bottom:20px;">Complete los datos del nuevo alumno. Los campos marcados son recomendados.</p>
+
+            <!-- SECCIÓN 1: DATOS DEL ALUMNO -->
+            <div style="background:#1a1a1a; border:1px solid #333; border-radius:10px; padding:16px; margin-bottom:14px;">
+                <div style="font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#888; font-weight:bold; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #2a2a2a;">👤 Datos del Alumno</div>
+                <div class="grid-form" style="grid-template-columns:1fr 1fr; gap:10px;">
+                    <input type="text" id="n-nombre" placeholder="Nombre Completo *" style="grid-column:span 2;">
+                    <input type="email" id="n-correo" placeholder="Correo Electrónico">
+                    <input type="text" id="n-fono" placeholder="Teléfono Alumno">
+                    <input type="text" id="n-direccion" placeholder="Dirección Residencial" style="grid-column:span 2;">
+                    <input type="text" id="n-salud" placeholder="Observaciones de Salud (alergias, lesiones...)" style="grid-column:span 2;">
+                </div>
+            </div>
+
+            <!-- SECCIÓN 2: APODERADO -->
+            <div style="background:#1a1a1a; border:1px solid #333; border-radius:10px; padding:16px; margin-bottom:14px;">
+                <div style="font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#888; font-weight:bold; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #2a2a2a;">🛡️ Datos del Apoderado</div>
+                <div class="grid-form" style="grid-template-columns:1fr 1fr; gap:10px;">
+                    <input type="text" id="n-apoderado" placeholder="Nombre del Apoderado">
+                    <input type="text" id="n-fono-apo" placeholder="Teléfono del Apoderado">
+                </div>
+            </div>
+
+            <!-- SECCIÓN 3: CONTACTO DE EMERGENCIA -->
+            <div style="background:rgba(100,40,0,0.12); border:1px solid #5a3000; border-radius:10px; padding:16px; margin-bottom:14px;">
+                <div style="font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#c07030; font-weight:bold; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #3a2000;">🚨 Contacto de Emergencia</div>
+                <div class="grid-form" style="grid-template-columns:1fr 1fr; gap:10px;">
+                    <input type="text" id="n-emergencia-nombre" placeholder="Nombre contacto de emergencia">
+                    <input type="text" id="n-emergencia-fono" placeholder="Teléfono de emergencia">
+                </div>
+            </div>
+
+            <!-- SECCIÓN 4: DATOS KARATE -->
+            <div style="background:#1a1a1a; border:1px solid #333; border-radius:10px; padding:16px; margin-bottom:16px;">
+                <div style="font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#888; font-weight:bold; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #2a2a2a;">🥋 Datos de Karate</div>
+                <div class="grid-form" style="grid-template-columns:1fr 1fr 1fr; gap:10px; align-items:center;">
+                    <div>
+                        <label style="font-size:11px; color:#888; display:block; margin-bottom:5px;">Categoría</label>
+                        <select id="n-cat" style="width:100%;">
+                            <option value="Niño">Niño / Infantil</option>
+                            <option value="Juvenil">Juvenil</option>
+                            <option value="Adulto">Adulto</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:11px; color:#888; display:block; margin-bottom:5px;">Grado Inicial</label>
+                        <select id="n-grado" style="width:100%;"></select>
+                    </div>
+                    <div>
+                        <label style="font-size:11px; color:#888; display:block; margin-bottom:5px;">Instructor a Cargo</label>
+                        <select id="n-instructor" style="width:100%;"></select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FOTO -->
+            <div class="foto-upload" style="margin-bottom:16px;">
+                <label style="font-size:12px; color:#aaa;">📷 Foto de Perfil (opcional):</label>
+                <input type="file" id="n-foto" accept="image/*" onchange="procesarFoto(this)" style="margin-top:6px;">
+            </div>
+
+            <div style="display:flex; gap:10px;">
+                <button onclick="guardar()" class="btn-reintegrar" style="flex:1; padding:12px;">✅ Registrar en el Dojo</button>
+                <button onclick="cerrarModal()" class="btn-volver" style="margin:0; padding:12px 20px;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-examen" class="modal">
+        <div class="modal-content" style="width: 400px;">
+            <h3>Registrar Nuevo Grado</h3>
+            <p id="p-nombre-examen" style="font-weight: bold; color: var(--rojo);"></p>
+            <div class="grid-form" style="grid-template-columns: 1fr;">
+                <label>Grado Obtenido:</label>
+                <select id="ex-nuevo-grado"></select>
+                <label>Fecha de Examen:</label>
+                <input type="date" id="ex-fecha">
+            </div>
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <button id="btn-confirmar-examen" class="btn-reintegrar">Guardar Grado</button>
+                <button onclick="cerrarModalExamen()" class="btn-volver" style="margin:0;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-historial-pagos" class="modal">
+        <div class="modal-content" style="width: 80%; max-width: 800px;">
+            <h3 style="color: var(--rojo);">Historial de Pagos</h3>
+            <p id="hp-nombre-alumno" style="font-weight: bold; margin-bottom: 20px;"></p>
+            <div id="contenedor-tabla-historial" style="max-height: 400px; overflow-y: auto;"></div>
+            <div style="margin-top: 20px; text-align: right;">
+                <button onclick="cerrarModalPagos()" class="btn-volver">Cerrar Ventana</button>
+            </div>
+        </div>
+    </div>
+    <!-- MODAL: NUEVO INSTRUCTOR -->
+    <div id="modal-instructor" class="modal">
+        <div class="modal-content" style="width:520px;">
+            <h3>Registrar Instructor Certificado</h3>
+            <div class="grid-form" style="grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;">
+                <input type="text" id="inst-nombre" placeholder="Nombre Completo" style="grid-column:span 2;">
+                <select id="inst-titulo">
+                    <option value="Sensei">Sensei</option>
+                    <option value="Senpai">Senpai</option>
+                    <option value="Shihan">Shihan</option>
+                    <option value="Renshi">Renshi</option>
+                </select>
+                <select id="inst-grado"></select>
+                <input type="text" id="inst-especialidad" placeholder="Especialidad / Notas" style="grid-column:span 2;">
+            </div>
+            <div class="foto-upload" style="margin-top:12px;">
+                <label>Foto de Perfil:</label>
+                <input type="file" id="inst-foto" accept="image/*" onchange="procesarFotoInstructor(this)">
+            </div>
+            <div style="display:flex; gap:10px; margin-top:18px;">
+                <button onclick="guardarInstructor()" class="btn-reintegrar">💾 Registrar Instructor</button>
+                <button onclick="cerrarModalInstructor()" class="btn-volver" style="margin:0;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=2"></script>
+</body>
+</html>
